@@ -1,0 +1,7 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; color: var(--ink); background: var(--cloud); font-family: var(--font-body); }
+button, input { font: inherit; }
