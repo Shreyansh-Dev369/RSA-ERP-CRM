@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, Shield, UserCheck, GraduationCap, Sparkles, DollarSign, Calendar, BarChart3, Users, Bell, Layers, Play, Settings, Menu, X, LogOut, CheckCircle2 } from 'lucide-react';
+import { Compass, Shield, UserCheck, GraduationCap, Sparkles, DollarSign, Calendar, BarChart3, Users, Bell, Play, Menu, LogOut, CheckCircle2 } from 'lucide-react';
 import { Preloader } from './components/Preloader';
 import { LandingPage } from './components/LandingPage';
 import { AuthScreen } from './components/AuthScreen';
@@ -24,36 +24,35 @@ import {
 } from './components/screens/StudentScreens';
 import {
   NotificationPanel,
-  SettingsScreen,
-  Error404Screen
+  SettingsScreen
 } from './components/screens/SharedScreens';
 import { ComponentLibrary } from './components/screens/ComponentLibrary';
 import { Badge } from './components/ui/Badge';
-import { Button } from './components/ui/Button';
+import { RsaLogoMark } from './components/ui/RsaLogo';
+import { ThemeProvider, ThemeToggle } from './lib/theme';
+import { useEasterEgg, PilotModeOverlay } from './lib/easterEgg';
 
-export default function App() {
-  // Navigation & View States
+function AppContent() {
   const [showPreloader, setShowPreloader] = useState(true);
-  const [viewMode, setViewMode] = useState('app'); // 'landing' | 'auth' | 'app' | 'library' | 'digital-id'
+  const [viewMode, setViewMode] = useState('app'); // 'landing' | 'auth' | 'app' | 'library'
   const [userRole, setUserRole] = useState('admin'); // 'admin' | 'teacher' | 'student'
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Handle successful login from Auth prototype
+  // Konami Code Easter Egg (§3.9)
+  const isPilotMode = useEasterEgg();
+
   const handleLoginSuccess = (userData) => {
     setUserRole(userData.role);
     setViewMode('app');
     setActiveTab('dashboard');
   };
 
-  // Replay preloader trigger
   const handleReplayPreloader = () => {
     setShowPreloader(true);
   };
 
-  // Sidebar Nav Items based on current role
   const roleNavItems = {
     admin: [
       { id: 'dashboard', label: 'Command Deck', icon: Shield, module: 'admin' },
@@ -79,41 +78,39 @@ export default function App() {
   const navItems = roleNavItems[userRole] || roleNavItems.admin;
 
   return (
-    <div className="min-h-screen bg-paper text-ink-900 font-inter selection:bg-teal-500 selection:text-white flex flex-col">
-      
-      {/* Interactive Motion Preloader (§4) */}
-      {showPreloader && (
-        <Preloader onComplete={() => setShowPreloader(false)} />
-      )}
+    <div className="min-h-screen bg-paper text-ink-900 dark:text-white font-inter flex flex-col">
+      {/* 2-Second Konami Pilot Mode Overlay (§3.9) */}
+      <PilotModeOverlay active={isPilotMode} />
 
-      {/* View Switcher Top Bar (Global Controls for Reviewers) */}
+      {/* Preloader */}
+      {showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
+
+      {/* Global Reviewer Switcher Topbar */}
       <header className="bg-ink-950 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 text-xs font-mono z-30">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-teal-400 font-bold">
-            <Compass className="w-4 h-4" />
-            <span>RIGHT SOURCE OS</span>
-          </div>
+          <RsaLogoMark height={24} />
           <span className="text-white/20">|</span>
           <div className="flex items-center gap-1 text-ink-300">
-            <span>PERSPECTIVE:</span>
+            <span>ROLE:</span>
             <select
               value={userRole}
               onChange={(e) => { setUserRole(e.target.value); setActiveTab('dashboard'); }}
               className="bg-ink-900 text-teal-400 font-mono text-xs px-2 py-1 rounded border border-white/10 outline-none"
             >
               <option value="admin">Admin / Ops</option>
-              <option value="teacher">Flight Instructor</option>
-              <option value="student">Student Cadet</option>
+              <option value="teacher">Instructor</option>
+              <option value="student">Cadet</option>
             </select>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button
             onClick={() => setViewMode('landing')}
             className={`px-2.5 py-1 rounded transition-colors ${viewMode === 'landing' ? 'bg-teal-500 text-white font-bold' : 'text-ink-300 hover:text-white'}`}
           >
-            Landing Page
+            Landing
           </button>
           <button
             onClick={() => setViewMode('auth')}
@@ -131,18 +128,18 @@ export default function App() {
             onClick={() => setViewMode('library')}
             className={`px-2.5 py-1 rounded transition-colors ${viewMode === 'library' ? 'bg-teal-500 text-white font-bold' : 'text-ink-300 hover:text-white'}`}
           >
-            Design Showcase (§7)
+            QA Showcase (§7)
           </button>
           <button
             onClick={handleReplayPreloader}
             className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-teal-300 flex items-center gap-1"
           >
-            <Play className="w-3 h-3" /> Replay Preloader
+            <Play className="w-3 h-3" /> Replay
           </button>
         </div>
       </header>
 
-      {/* Render Landing Page View */}
+      {/* Render Views */}
       {viewMode === 'landing' && (
         <LandingPage
           onNavigateToAuth={() => setViewMode('auth')}
@@ -151,38 +148,23 @@ export default function App() {
         />
       )}
 
-      {/* Render Auth Screen View */}
       {viewMode === 'auth' && (
         <AuthScreen onLoginSuccess={handleLoginSuccess} initialRole={userRole} />
       )}
 
-      {/* Render Design System Showcase View */}
       {viewMode === 'library' && (
         <div className="max-w-7xl mx-auto p-6 md:p-10 w-full flex-1">
           <ComponentLibrary />
         </div>
       )}
 
-      {/* Render Main In-App Workspace View */}
       {viewMode === 'app' && (
         <div className="flex-1 flex overflow-hidden">
-          
           {/* Sidebar Nav */}
           <aside className={`bg-ink-950 text-white border-r border-white/10 flex flex-col justify-between transition-all duration-200 ${sidebarCollapsed ? 'w-16' : 'w-64'} hidden md:flex`}>
             <div>
-              {/* Sidebar Header */}
               <div className="p-4 border-b border-white/10 flex items-center justify-between">
-                {!sidebarCollapsed && (
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-400">
-                      <Compass className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xs font-bold font-display text-white">RIGHT SOURCE</h2>
-                      <p className="text-[9px] font-mono text-teal-400 tracking-widest uppercase">ACADEMY OS</p>
-                    </div>
-                  </div>
-                )}
+                {!sidebarCollapsed && <RsaLogoMark height={30} />}
                 <button
                   onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
                   className="p-1 rounded-lg text-ink-500 hover:text-white"
@@ -191,7 +173,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Nav Links */}
               <nav className="p-2 space-y-1">
                 {navItems.map((item) => {
                   const IconComp = item.icon;
@@ -206,7 +187,6 @@ export default function App() {
                           : 'text-ink-300 hover:text-white hover:bg-white/5'
                       }`}
                     >
-                      {/* Active Pill Glow */}
                       {isActive && (
                         <span className="absolute -left-1 top-2 bottom-2 w-1 rounded-r-full bg-teal-400 shadow-[0_0_8px_#36B5AE]" />
                       )}
@@ -218,7 +198,6 @@ export default function App() {
               </nav>
             </div>
 
-            {/* Sidebar User Profile Footer */}
             <div className="p-4 border-t border-white/10 flex items-center justify-between">
               {!sidebarCollapsed && (
                 <div className="flex items-center gap-2 text-xs font-mono">
@@ -240,21 +219,19 @@ export default function App() {
           </aside>
 
           {/* Main Content Area */}
-          <main className="flex-1 flex flex-col overflow-y-auto bg-paper-tint">
-            
-            {/* Top Workspace Bar */}
-            <div className="bg-white border-b border-ink-900/10 px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
+          <main className="flex-1 flex flex-col overflow-y-auto bg-paper-tint dark:bg-ink-950">
+            <div className="bg-white dark:bg-ink-900 border-b border-ink-900/10 dark:border-white/10 px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
               <div className="flex items-center gap-3">
                 <Badge module={userRole === 'admin' ? 'admin' : userRole === 'teacher' ? 'teacher' : 'student'}>
                   {userRole.toUpperCase()} SCOPE
                 </Badge>
-                <span className="text-xs font-mono text-ink-500">SYS_TIME: 12:59 UTC</span>
+                <span className="text-xs font-mono text-ink-500">SYS_TIME: 14:00 UTC</span>
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-                  className="p-2 rounded-xl bg-paper-tint hover:bg-ink-900/5 text-ink-700 relative"
+                  className="p-2 rounded-xl bg-paper-tint dark:bg-white/5 text-ink-700 dark:text-white relative"
                 >
                   <Bell className="w-5 h-5" />
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-module-alert animate-ping" />
@@ -262,10 +239,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Content Views */}
             <div className="p-6 md:p-8 flex-1">
-              
-              {/* Admin Views */}
               {userRole === 'admin' && (
                 <>
                   {activeTab === 'dashboard' && <AdminDashboardScreen />}
@@ -278,7 +252,6 @@ export default function App() {
                 </>
               )}
 
-              {/* Teacher Views */}
               {userRole === 'teacher' && (
                 <>
                   {activeTab === 'dashboard' && <TeacherDashboardScreen onTakeAttendanceClick={() => setActiveTab('attendance')} />}
@@ -287,7 +260,6 @@ export default function App() {
                 </>
               )}
 
-              {/* Student Views */}
               {userRole === 'student' && (
                 <>
                   {activeTab === 'dashboard' && <StudentDashboardScreen onViewIdCard={() => setActiveTab('idcard')} />}
@@ -296,16 +268,21 @@ export default function App() {
                 </>
               )}
 
-              {/* Shared Settings */}
               {activeTab === 'settings' && <SettingsScreen />}
             </div>
           </main>
 
-          {/* Shared Notifications Drawer */}
           <NotificationPanel isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} />
         </div>
       )}
-
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }

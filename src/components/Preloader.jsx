@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
+import { RsaLogoFull } from './ui/RsaLogo';
 
 export const Preloader = ({ onComplete, forceShow = false }) => {
   const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState('lineDraw'); // 'lineDraw' | 'radarActive' | 'exitAperture' | 'done'
+  const [phase, setPhase] = useState('logoDraw'); // 'logoDraw' | 'radarActive' | 'exitAperture' | 'done'
 
   useEffect(() => {
-    // 0.0s - line draw phase
-    const timer1 = setTimeout(() => {
+    // Phase 1: Logo flight entrance & swoosh draw (0.0s - 0.4s)
+    const logoTimer = setTimeout(() => {
       setPhase('radarActive');
-    }, 300);
+    }, 450);
 
     // Progress counter simulation (0 to 100%)
     let currentProgress = 0;
     const progressInterval = setInterval(() => {
-      currentProgress += Math.floor(Math.random() * 8) + 4;
+      currentProgress += Math.floor(Math.random() * 8) + 5;
       if (currentProgress >= 100) {
         currentProgress = 100;
         setProgress(100);
         clearInterval(progressInterval);
 
-        // Transition to exit aperture at 100%
         setTimeout(() => {
           setPhase('exitAperture');
           setTimeout(() => {
@@ -30,22 +30,19 @@ export const Preloader = ({ onComplete, forceShow = false }) => {
       } else {
         setProgress(currentProgress);
       }
-    }, 50);
+    }, 45);
 
     return () => {
-      clearTimeout(timer1);
+      clearTimeout(logoTimer);
       clearInterval(progressInterval);
     };
   }, [onComplete, forceShow]);
 
   if (phase === 'done' && !forceShow) return null;
 
-  const wordmark = "RIGHT SOURCE AVIATION";
-  const subline = "ACADEMY OPERATING SYSTEM";
-
   return (
     <div
-      className={`fixed inset-0 z-[100] bg-ink-950 flex flex-col items-center justify-center overflow-hidden transition-all duration-300 ${
+      className={`fixed inset-0 z-[100] bg-ink-950 text-white flex flex-col items-center justify-center overflow-hidden transition-all duration-300 ${
         phase === 'exitAperture' ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
@@ -65,8 +62,8 @@ export const Preloader = ({ onComplete, forceShow = false }) => {
         }}
       />
 
-      {/* Background Radar Grid & Crosshairs */}
-      <div className="relative flex items-center justify-center">
+      {/* Center Radar Grid & Logo Flight Entrance */}
+      <div className="relative flex flex-col items-center justify-center">
         {/* Concentric rings */}
         <div className="absolute w-72 h-72 rounded-full border border-white/10" />
         <div className="absolute w-48 h-48 rounded-full border border-white/10" />
@@ -76,16 +73,10 @@ export const Preloader = ({ onComplete, forceShow = false }) => {
         <div className="absolute w-80 h-[1px] bg-white/10" />
         <div className="absolute h-80 w-[1px] bg-white/10" />
 
-        {/* 0.0s Artificial Horizon Line */}
-        <div
-          className="absolute w-80 h-[2px] bg-teal-400 shadow-[0_0_15px_#36B5AE] transition-all duration-500 ease-out"
-          style={{
-            transform: phase === 'lineDraw' ? 'scaleX(0)' : 'scaleX(1)',
-            opacity: phase === 'lineDraw' ? 0.3 : 1
-          }}
-        />
+        {/* Artificial Horizon Line */}
+        <div className="absolute w-80 h-[2px] bg-teal-400 shadow-[0_0_15px_#36B5AE]" />
 
-        {/* 0.3s Radar Sweep Conic Gradient */}
+        {/* Radar Sweep Conic Gradient */}
         <div
           className="w-72 h-72 rounded-full relative overflow-hidden pointer-events-none opacity-40"
           style={{
@@ -94,60 +85,28 @@ export const Preloader = ({ onComplete, forceShow = false }) => {
           }}
         />
 
-        {/* Center Glow Dot */}
-        <div className="absolute w-3 h-3 rounded-full bg-teal-400 shadow-[0_0_20px_#36B5AE] animate-ping" />
-      </div>
-
-      {/* 0.5s Staggered Wordmark */}
-      <div className="relative z-10 mt-8 flex flex-col items-center gap-2">
-        <h1 className="text-2xl md:text-3xl font-extrabold font-display text-white tracking-wider flex">
-          {wordmark.split('').map((char, index) => (
-            <span
-              key={index}
-              className="inline-block transition-all duration-300"
-              style={{
-                animation: `fadeInUp 0.3s ease-out ${0.5 + index * 0.03}s forwards`,
-                opacity: 0,
-                transform: 'translateY(8px)'
-              }}
-            >
-              {char === ' ' ? '\u00A0' : char}
-            </span>
-          ))}
-        </h1>
-
-        <div className="text-xs font-mono text-teal-400 tracking-[0.3em] uppercase opacity-90">
-          {subline}
+        {/* Animated RSA Pilot Wings Brand Lockup (§7.1) */}
+        <div className="relative z-10 p-4 rounded-2xl bg-ink-950/80 border border-white/10 backdrop-blur-md shadow-2xl animate-in zoom-in-90 duration-500">
+          <RsaLogoFull height={52} />
         </div>
       </div>
 
-      {/* Progress Readout & Shimmer Bar */}
+      {/* Progress Readout & Shimmer Fill */}
       <div className="absolute bottom-12 z-10 flex flex-col items-center gap-2 w-64">
         <div className="flex justify-between w-full text-xs font-mono text-teal-400">
-          <span>SYSTEM_INIT</span>
+          <span>SYSTEM_INITIALIZING</span>
           <span className="font-bold">{progress}%</span>
         </div>
 
-        {/* Progress Bar Container */}
         <div className="w-full h-1.5 bg-ink-900 rounded-full overflow-hidden border border-white/10">
           <div
             className="h-full bg-teal-500 rounded-full transition-all duration-150 relative overflow-hidden"
             style={{ width: `${progress}%` }}
           >
-            {/* Animated Shimmer Highlight */}
             <div className="absolute inset-0 shimmer-bg-dark" />
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes fadeInUp {
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </div>
   );
 };
