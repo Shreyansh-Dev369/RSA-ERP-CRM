@@ -1,0 +1,171 @@
+@tailwindcss base;
+@tailwindcss components;
+@tailwindcss utilities;
+
+:root {
+  /* Brand base */
+  --ink-950: #0B0E0F;
+  --ink-900: #14181A;
+  --ink-800: #1E2224;
+  --ink-700: #33393C;
+  --ink-500: #5B6266;
+  --ink-300: #9AA3A6;
+
+  --teal-900: #083A36;
+  --teal-700: #0F6E64;
+  --teal-500: #149C90;   /* primary brand teal */
+  --teal-400: #36B5AE;
+  --teal-200: #AEE6DF;
+  --teal-100: #E3F7F4;
+
+  --paper: #FFFFFF;
+  --paper-tint: #F5FBFA;
+
+  /* Module accents */
+  --admin: #149C90;      /* teal */
+  --teacher: #7C5CFC;    /* violet */
+  --student: #FF9F43;    /* amber-orange */
+  --crm: #FF4D8D;        /* rose/pink */
+  --erp: #3E7BFA;        /* blue */
+  --hrms: #A855F7;       /* magenta-purple */
+  --accounts: #D4A017;   /* GOLD — replaces green */
+  --tasks: #F5A524;      /* amber */
+  --attendance: #06AED4; /* cyan */
+  --alert: #F0475C;      /* coral-red */
+}
+
+/* Typography Defaults */
+h1, h2, h3, h4, .font-display {
+  font-family: 'Sora', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-mono, .data-mono, .num-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Surface Treatments */
+.glass-panel {
+  background: rgba(20, 24, 26, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 110, 100, 0.12);
+}
+
+.flat-card {
+  background-color: var(--paper);
+  border: 1px solid rgba(20, 24, 26, 0.06);
+  box-shadow: 0 10px 30px -12px rgba(11, 74, 69, 0.12);
+  transition: all 180ms ease-out;
+}
+
+.flat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 35px -10px rgba(11, 74, 69, 0.18);
+}
+
+/* Accent Glow Effect */
+.glow-accent {
+  position: relative;
+}
+.glow-accent::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  background: radial-gradient(circle, var(--glow-color, rgba(20, 156, 144, 0.3)) 0%, transparent 70%);
+  filter: blur(16px);
+  z-index: -1;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/* Shimmer Skeleton */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 24, 26, 0.04) 25%,
+    rgba(20, 156, 144, 0.08) 37%,
+    rgba(20, 24, 26, 0.04) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite ease-in-out;
+}
+
+.shimmer-bg-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(54, 181, 174, 0.12) 37%,
+    rgba(255, 255, 255, 0.03) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite ease-in-out;
+}
+
+/* Preloader Motion Animations */
+@keyframes horizonDraw {
+  0% { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes radarRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes apertureTop {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+@keyframes apertureBottom {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.animate-shake {
+  animation: shakeError 0.35s ease-in-out;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(20, 24, 26, 0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 156, 144, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 156, 144, 0.6);
+}
