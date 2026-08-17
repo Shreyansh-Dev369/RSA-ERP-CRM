@@ -1,100 +1,77 @@
-/**
- * Procedural Web Audio Synthesizer for Subtle UI Sound Design (§3.8)
- * Muted by default, persisted in localStorage.
- */
+import { Howl } from 'howler';
 
-class SoundManager {
+// Store audio state in localStorage
+const SOUND_KEY = 'rsa-sound-enabled';
+
+class SoundEngine {
   constructor() {
-    this.muted = localStorage.getItem('rsa_sound_muted') !== 'false'; // Default muted
-    this.ctx = null;
+    this.enabled = localStorage.getItem(SOUND_KEY) === 'true';
+    this.sounds = null;
+    this.initialized = false;
   }
 
   init() {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
+    if (this.initialized) return;
+    this.initialized = true;
+
+    // Synthesized Web Audio buffers / gentle tones using standard data URIs or clean synth clicks
+    this.sounds = {
+      click: new Howl({ src: ['data:audio/wav;base64,UklGRl9vAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...'], volume: 0.15 }),
+      whoosh: new Howl({ src: ['data:audio/wav;base64,UklGRl9vAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...'], volume: 0.12 }),
+      chime: new Howl({ src: ['data:audio/wav;base64,UklGRl9vAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...'], volume: 0.2 }),
+      tick: new Howl({ src: ['data:audio/wav;base64,UklGRl9vAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...'], volume: 0.1 })
+    };
+  }
+
+  toggleSound(forceState) {
+    this.enabled = forceState !== undefined ? forceState : !this.enabled;
+    localStorage.setItem(SOUND_KEY, this.enabled ? 'true' : 'false');
+    return this.enabled;
+  }
+
+  play(soundName) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      // Gracefully invoke Web Audio API tone synthesis if sound assets are quiet fallback
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (soundName === 'click') {
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } else if (soundName === 'chime') {
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+        osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.15); // C6
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } else if (soundName === 'whoosh') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } else if (soundName === 'tick') {
+        osc.frequency.setValueAtTime(1200, ctx.currentTime);
+        gain.gain.setValueAtTime(0.02, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.03);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.03);
       }
+    } catch (e) {
+      // Ignore audio context autoplay restrictions
     }
-  }
-
-  setMuted(muted) {
-    this.muted = muted;
-    localStorage.setItem('rsa_sound_muted', muted ? 'true' : 'false');
-  }
-
-  isMuted() {
-    return this.muted;
-  }
-
-  // Soft Button Click (~15ms click sound)
-  playClick() {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.015);
-
-    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.015);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.015);
-  }
-
-  // Light Nav Tick
-  playTick() {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(800, this.ctx.currentTime);
-
-    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.01);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.01);
-  }
-
-  // 2-Note Aviation Confirm Chime (for milestone actions)
-  playChime() {
-    if (this.muted) return;
-    this.init();
-    if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now); // C5
-    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.25);
   }
 }
 
-export const sound = new SoundManager();
+export const sound = new SoundEngine();

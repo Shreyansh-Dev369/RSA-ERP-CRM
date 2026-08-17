@@ -1,0 +1,86 @@
+/* RSA OS — AVIATION GOLD, NIGHT-FLIGHT NAVY & DARK CREAM DESIGN SYSTEM TOKENS */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  /* Typography */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Theme: Dark (Night-Flight Navy Cockpit) */
+  --bg-ink: #0A0F1F;
+  --bg-surface: #111830;
+  --bg-card: #161E3A;
+  --bg-card-hover: #1E294D;
+  --bg-glass: rgba(22, 30, 58, 0.75);
+  --bg-glass-heavy: rgba(17, 24, 48, 0.90);
+  
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --border-hairline-accent: rgba(240, 180, 41, 0.40);
+  --border-card: rgba(255, 255, 255, 0.10);
+
+  --text-primary: #F7FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-inverse: #0A0F1F;
+
+  /* Primary Accent: Aviation Gold Gradient (#F0B429 -> #E8943A) */
+  --primary-gold: #F0B429;
+  --primary-amber: #E8943A;
+  --primary-gradient: linear-gradient(135deg, #F0B429 0%, #E8943A 100%);
+  --primary-glow: rgba(240, 180, 41, 0.35);
+
+  /* Secondary Accent: Sky Blue (#3FA9F5 -> #2E7FD6) */
+  --secondary-sky: #3FA9F5;
+  --secondary-azure: #2E7FD6;
+
+  /* Module Accents */
+  --accent-student: #8B7CF6;   /* Violet */
+  --accent-instructor: #F5A623;/* Amber */
+  --accent-finance: #1FAF7A;   /* Emerald */
+  --accent-crm: #F4436C;       /* Rose */
+  --accent-admin: #3FA9F5;     /* Sky */
+
+  /* Semantic */
+  --color-success: #1FAF7A;
+  --color-warning: #F5A623;
+  --color-danger: #EF4444;
+  --color-info: #3FA9F5;
+
+  /* Radius Scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows & Glowing Border Effects */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(240, 180, 41, 0.25);
+  --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  --cursor-tint: var(--primary-gold);
+}
+
+/* VINTAGE AVIATION DARK CREAM LIGHT MODE PALETTE */
+html.light, .light {
+  --bg-ink: #EAE0CC;          /* Rich Dark Cream Base */
+  --bg-surface: #DFD2B7;      /* Elevated Dark Cream Surface */
+  --bg-card: #FAF4E8;         /* Dark Cream Card Fill */
+  --bg-card-hover: #F5ECD8;
+  --bg-glass: rgba(250, 244, 232, 0.90);
+  --bg-glass-heavy: rgba(239, 230, 213, 0.96);
+  
+  --border-hairline: #C4B196; /* Darker Defined Border Hairline */
+  --border-hairline-accent: rgba(217, 150, 26, 0.65);
+  --border-card: #B8A589;     /* Darker Defined Card Border */
+
+  --text-primary: #0A0F1F;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  --shadow-sm: 0 2px 8px rgba(10, 15, 31, 0.08);
+  --shadow-card-hover: 0 12px 32px rgba(10, 15, 31, 0.14), 0 0 20px rgba(240, 180, 41, 0.35);
+  --shadow-glass: 0 16px 40px rgba(10, 15, 31, 0.16);
+}
